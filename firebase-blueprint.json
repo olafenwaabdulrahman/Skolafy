@@ -1,0 +1,533 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "System user profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "role": { "type": "string", "enum": ["teacher", "student", "admin"] },
+        "studentCategory": { "type": "string", "enum": ["o_level", "a_level", "undergraduate", "postgraduate", "professional", "pre_higher", "higher_institution"] },
+        "preferredCategories": {
+          "type": "array",
+          "items": { "type": "string" },
+          "maxItems": 20,
+          "description": "Course categories the user prefers during onboarding/signup"
+        },
+        "isPremium": { "type": "boolean" },
+        "points": { "type": "number", "description": "User's gamification points" },
+        "level": { "type": "number", "description": "User's experience level" },
+        "badges": { 
+          "type": "array", 
+          "items": { 
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "icon": { "type": "string" },
+              "earnedAt": { "type": "string", "format": "date-time" }
+            }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "A learning course containing multiple lessons",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "teacherUid": { "type": "string" },
+        "category": { "type": "string" },
+        "targetAudience": { "type": "string", "enum": ["o_level", "a_level", "undergraduate", "postgraduate", "professional", "pre_higher", "higher_institution"] },
+        "thumbnailUrl": { "type": "string", "maxLength": 2000 },
+        "isLiveNow": { "type": "boolean" },
+        "liveUrl": { "type": "string", "maxLength": 2000 },
+        "liveHostUid": { "type": "string", "maxLength": 128 },
+        "liveMode": { "type": "string", "enum": ["", "link", "storage_video", "studio"] },
+        "liveVideoUrl": { "type": "string", "maxLength": 2000 },
+        "liveTitle": { "type": "string", "maxLength": 200 },
+        "liveStartedAt": { "type": "number" },
+        "liveLastHeartbeat": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "teacherUid", "category", "targetAudience"]
+    },
+    "Lesson": {
+      "title": "Lesson",
+      "description": "An individual learning lesson within a course",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "contentUrl": { "type": "string" },
+        "thumbnailUrl": { "type": "string", "maxLength": 2000 },
+        "type": { "type": "string", "enum": ["video", "document", "live"] },
+        "courseId": { "type": "string" },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "courseId"]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "A question asked by a student about a lesson or course",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "authorUid": { "type": "string" },
+        "courseId": { "type": "string" },
+        "lessonId": { "type": "string" },
+        "answer": { "type": "string" },
+        "teacherUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "answeredAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["text", "authorUid", "courseId"]
+    },
+    "LearningPath": {
+      "title": "LearningPath",
+      "description": "AI-generated personalized learning path for a student in a course",
+      "type": "object",
+      "properties": {
+        "studentUid": { "type": "string" },
+        "courseId": { "type": "string" },
+        "recommendations": { "type": "string" },
+        "lastUpdated": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentUid", "courseId", "recommendations"]
+    },
+    "TeacherApplication": {
+      "title": "TeacherApplication",
+      "description": "Request from a student to become a teacher",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "status"]
+    },
+    "QuizResult": {
+      "title": "QuizResult",
+      "description": "Student quiz results",
+      "type": "object",
+      "properties": {
+        "quizId": { "type": "string" },
+        "studentUid": { "type": "string" },
+        "teacherUid": { "type": "string" },
+        "score": { "type": "number" },
+        "totalQuestions": { "type": "number" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["quizId", "studentUid", "teacherUid", "score", "totalQuestions", "completedAt"]
+    },
+    "Follow": {
+      "title": "Follow",
+      "description": "Student following a teacher",
+      "type": "object",
+      "properties": {
+        "studentUid": { "type": "string" },
+        "teacherUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentUid", "teacherUid", "createdAt"]
+    },
+    "Rating": {
+      "title": "Rating",
+      "description": "Student rating a course",
+      "type": "object",
+      "properties": {
+        "studentUid": { "type": "string" },
+        "courseId": { "type": "string" },
+        "rating": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentUid", "courseId", "rating", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "System or user notifications",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string", "enum": ["message", "course_update", "teacher_response", "system"] },
+        "relatedId": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUid", "title", "message", "type", "read", "createdAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Direct message between student and teacher",
+      "type": "object",
+      "properties": {
+        "senderUid": { "type": "string" },
+        "recipientUid": { "type": "string" },
+        "participants": { "type": "array", "items": { "type": "string" } },
+        "courseId": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderUid", "recipientUid", "participants", "courseId", "text", "createdAt"]
+    },
+    "StudyBuddyMessage": {
+      "title": "StudyBuddyMessage",
+      "description": "Chat message with AI Study Buddy",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "courseId": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "model"] },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "courseId", "role", "text", "createdAt"]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "Course quiz",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "lessonId": { "type": "string" },
+        "title": { "type": "string" },
+        "questions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "question": { "type": "string" },
+              "options": { "type": "array", "items": { "type": "string" } },
+              "correctAnswerIndex": { "type": "number" }
+            }
+          }
+        },
+        "teacherUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "title", "questions", "teacherUid", "createdAt"]
+    },
+    "ForumPost": {
+      "title": "ForumPost",
+      "description": "A post in a course discussion forum",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "authorUid": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorRole": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "likes": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "authorUid", "authorName", "title", "content", "createdAt"]
+    },
+    "ForumComment": {
+      "title": "ForumComment",
+      "description": "A comment on a forum post",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "courseId": { "type": "string" },
+        "authorUid": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorRole": { "type": "string" },
+        "content": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "courseId", "authorUid", "authorName", "content", "createdAt"]
+    },
+    "LessonProgress": {
+      "title": "LessonProgress",
+      "description": "Tracking student progress for a specific lesson",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "courseId": { "type": "string" },
+        "lessonId": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "timeSpent": { "type": "number", "description": "Time spent in seconds" },
+        "lastWatched": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "courseId", "lessonId", "completed"]
+    },
+    "AIUsage": {
+      "title": "AIUsage",
+      "description": "Tracking daily AI question usage per user",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "date": { "type": "string", "description": "YYYY-MM-DD" },
+        "count": { "type": "number" },
+        "lastUpdate": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "date", "count"]
+    },
+    "ExamAttempt": {
+      "title": "ExamAttempt",
+      "description": "Record of a student's practice exam attempt",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "examType": { "type": "string" },
+        "subject": { "type": "string" },
+        "score": { "type": "number" },
+        "total": { "type": "number" },
+        "percentage": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "examType", "subject", "score", "total", "percentage", "createdAt"]
+    },
+    "Promotion": {
+      "title": "Promotion",
+      "description": "Academic challenge with financial rewards",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "rewardAmount": { "type": "number" },
+        "pointsRequired": { "type": "number" },
+        "type": { "type": "string", "enum": ["quiz", "writing", "challenge"] },
+        "active": { "type": "boolean" },
+        "questions": { "type": "array", "items": { "type": "object" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "rewardAmount", "pointsRequired", "type", "active", "createdAt"]
+    },
+    "Wallet": {
+      "title": "Wallet",
+      "description": "User's financial wallet information",
+      "type": "object",
+      "properties": {
+        "balance": { "type": "number" },
+        "currency": { "type": "string" },
+        "lastUpdated": { "type": "string", "format": "date-time" }
+      },
+      "required": ["balance", "currency", "lastUpdated"]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "A financial transaction record",
+      "type": "object",
+      "properties": {
+        "amount": { "type": "number" },
+        "type": { "type": "string", "enum": ["credit", "debit"] },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "completed", "failed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["amount", "type", "reason", "status", "createdAt"]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "A request to withdraw funds from the wallet",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "amount": { "type": "number" },
+        "tokensAmount": { "type": "number" },
+        "bankName": { "type": "string", "maxLength": 120 },
+        "accountNumber": { "type": "string", "maxLength": 20 },
+        "accountName": { "type": "string", "maxLength": 120 },
+        "rejectionReason": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "completed"] },
+        "processedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userEmail", "amount", "status", "createdAt"]
+    },
+    "StudyGroup": {
+      "title": "StudyGroup",
+      "description": "A collaborative study group",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "members": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "createdBy", "members", "createdAt"]
+    },
+    "GroupDiscussion": {
+      "title": "GroupDiscussion",
+      "description": "A discussion thread within a study group",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string" },
+        "title": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["groupId", "title", "authorId", "createdAt"]
+    },
+    "GroupReply": {
+      "title": "GroupReply",
+      "description": "A reply to a group discussion",
+      "type": "object",
+      "properties": {
+        "discussionId": { "type": "string" },
+        "text": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["discussionId", "text", "authorId", "createdAt"]
+    },
+    "SystemConfig": {
+      "title": "SystemConfig",
+      "description": "Global system configuration keys like AI model settings",
+      "type": "object",
+      "properties": {
+        "aiModel": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "/system/config": {
+      "schema": "SystemConfig",
+      "description": "Global system configuration document"
+    },
+    "/notifications/{notificationId}": {
+      "schema": "Notification",
+      "description": "User notifications"
+    },
+    "/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Direct student-teacher messages"
+    },
+    "/study_buddy_messages/{messageId}": {
+      "schema": "StudyBuddyMessage",
+      "description": "AI Study Buddy chat history"
+    },
+    "/quizzes/{quizId}": {
+      "schema": "Quiz",
+      "description": "Course quizzes"
+    },
+    "/quiz_results/{resultId}": {
+      "schema": "QuizResult",
+      "description": "Student quiz attempts and scores"
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/teacher_applications/{applicationId}": {
+      "schema": "TeacherApplication",
+      "description": "Applications to become a teacher"
+    },
+    "/follows/{followId}": {
+      "schema": "Follow",
+      "description": "Student following teacher relationships"
+    },
+    "/ratings/{ratingId}": {
+      "schema": "Rating",
+      "description": "Student course ratings"
+    },
+    "/courses/{courseId}": {
+      "schema": "Course",
+      "description": "Course information"
+    },
+    "/courses/{courseId}/lessons/{lessonId}": {
+      "schema": "Lesson",
+      "description": "Lessons within a course"
+    },
+    "/courses/{courseId}/live_state/{stateId}": {
+      "schema": "object",
+      "description": "Real-time live studio state such as synced whiteboard strokes"
+    },
+    "/courses/{courseId}/live_viewers/{viewerId}": {
+      "schema": "object",
+      "description": "Active viewers who joined a course live session"
+    },
+    "/questions/{questionId}": {
+      "schema": "Question",
+      "description": "Questions and answers"
+    },
+    "/learning_paths/{pathId}": {
+      "schema": "LearningPath",
+      "description": "Personalized learning paths"
+    },
+    "/forum_posts/{postId}": {
+      "schema": "ForumPost",
+      "description": "Course forum posts"
+    },
+    "/forum_comments/{commentId}": {
+      "schema": "ForumComment",
+      "description": "Comments on forum posts"
+    },
+    "/lesson_progress/{progressId}": {
+      "schema": "LessonProgress",
+      "description": "Tracking individual student progress on course lessons"
+    },
+    "/ai_usage/{usageId}": {
+      "schema": "AIUsage",
+      "description": "Daily AI usage limits per user"
+    },
+    "/exam_attempts/{attemptId}": {
+      "schema": "ExamAttempt",
+      "description": "History of AI practice exam results"
+    },
+    "/promotions/{promoId}": {
+      "schema": "Promotion",
+      "description": "Academic challenges and rewards"
+    },
+    "/withdrawals/{reqId}": {
+      "schema": "WithdrawalRequest",
+      "description": "Wallet withdrawal requests"
+    },
+    "/users/{userId}/settings/wallet": {
+      "schema": "Wallet",
+      "description": "User wallet balance"
+    },
+    "/users/{userId}/wallet_transactions/{txId}": {
+      "schema": "WalletTransaction",
+      "description": "Transaction history for a user"
+    },
+    "/users/{userId}/participated_promotions/{partId}": {
+      "schema": "object",
+      "description": "Record of promotions the user has finished"
+    },
+    "/users/{userId}/subscriptions/{courseId}": {
+      "schema": "object",
+      "description": "Premium course subscriptions for a student"
+    },
+    "/users/{userId}/exports/{exportId}": {
+      "schema": "object",
+      "description": "User exported notes or data"
+    },
+    "/users/{userId}/vault/{vaultId}": {
+      "schema": "object",
+      "description": "User offline study vault items"
+    },
+    "/study_groups/{groupId}": {
+      "schema": "StudyGroup",
+      "description": "Collaborative study groups"
+    },
+    "/group_discussions/{discId}": {
+      "schema": "GroupDiscussion",
+      "description": "Group discussion threads"
+    },
+    "/group_replies/{replyId}": {
+      "schema": "GroupReply",
+      "description": "Replies to group discussions"
+    }
+  }
+}

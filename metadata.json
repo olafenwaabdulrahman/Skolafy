@@ -1,0 +1,6 @@
+{
+  "name": "Skolafy",
+  "description": "A personalized learning platform where teachers can post videos, answer questions, and AI generates custom learning paths for students.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

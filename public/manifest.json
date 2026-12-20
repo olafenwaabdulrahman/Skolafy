@@ -1,0 +1,24 @@
+{
+  "name": "Skolafy Ecosystem",
+  "short_name": "Skolafy",
+  "description": "Interactive Course Marketplace & Token Economy for Students and Teachers",
+  "id": "/?v=10",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "https://emojicdn.elk.sh/🚀?size=192",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://emojicdn.elk.sh/🚀?size=512",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
